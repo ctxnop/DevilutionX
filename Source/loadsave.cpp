@@ -29,6 +29,7 @@
 #include "levels/dun_tile.hpp"
 #include "levels/town_data.h"
 #include "lighting.h"
+#include "lua/lua_mod_data.hpp"
 #include "menu.h"
 #include "missiles.h"
 #include "monster.h"
@@ -2423,6 +2424,34 @@ void LoadHeroItems(Player &player)
 	LoadMatchingItems(file, player, MaxBeltItems, player.SpdList);
 
 	gbIsHellfireSaveGame = gbIsHellfire;
+}
+
+namespace {
+/** @brief Content of the "modData" file of the save that LoadModData read last. */
+std::string LoadedModData;
+} // namespace
+
+void LoadModData(Player &player, uint32_t saveNum)
+{
+	LoadedModData.clear();
+	LoadHelper file(OpenSaveArchive(saveNum), "modData");
+	if (file.IsValid()) {
+		LoadedModData.resize(file.Size());
+		file.NextBytes(LoadedModData.data(), LoadedModData.size());
+	}
+	lua::LoadPlayerModData(player, LoadedModData);
+}
+
+void SaveModData(SaveWriter &saveWriter, Player &player, bool keepLoaded)
+{
+	const std::string data = lua::SavePlayerModData(player, keepLoaded ? std::string_view(LoadedModData) : std::string_view());
+	if (data.empty()) {
+		if (saveWriter.HasFile("modData"))
+			saveWriter.RemoveHashEntry("modData");
+		return;
+	}
+	SaveHelper file(saveWriter, "modData", data.size());
+	file.WriteBytes(data.data(), data.size());
 }
 
 constexpr uint8_t StashVersion = 0;

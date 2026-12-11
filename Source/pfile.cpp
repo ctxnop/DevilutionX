@@ -479,6 +479,7 @@ HeroCompareResult CompareSaves(const std::string &actualSavePath, const std::str
 	possibleFileToCheck.push_back({ "hero", "hero", false });
 	possibleFileToCheck.push_back({ "game", "game", false });
 	possibleFileToCheck.push_back({ "additionalMissiles", "additionalMissiles", false });
+	possibleFileToCheck.push_back({ "modData", "modData", false });
 	char szPerm[MaxMpqPathSize];
 	for (int i = 0; GetPermSaveNames(i, szPerm); i++) {
 		possibleFileToCheck.push_back({ std::string(szPerm), "level", i == 0 });
@@ -538,6 +539,7 @@ void pfile_write_hero(SaveWriter &saveWriter, bool writeGameData)
 	if (!gbVanilla) {
 		SaveHotkeys(saveWriter, myPlayer);
 		SaveHeroItems(saveWriter, myPlayer);
+		SaveModData(saveWriter, myPlayer);
 	}
 }
 
@@ -723,6 +725,7 @@ bool pfile_ui_set_hero_infos(bool (*uiAddHeroInfo)(_uiheroinfo *))
 				UnPackPlayer(pkplr, player);
 				LoadHeroItems(player);
 				RemoveAllInvalidItems(player);
+				LoadModData(player, i);
 				CalcPlrInv(player, false);
 
 				Game2UiPlayer(player, &uihero, hasSaveGame);
@@ -777,6 +780,7 @@ bool pfile_ui_save_create(_uiheroinfo *heroinfo)
 	if (!gbVanilla) {
 		SaveHotkeys(saveWriter, player);
 		SaveHeroItems(saveWriter, player);
+		SaveModData(saveWriter, player, /*keepLoaded=*/false);
 	}
 
 	return true;
@@ -810,6 +814,7 @@ void pfile_read_player_from_save(uint32_t saveNum, Player &player)
 	UnPackPlayer(pkplr, player);
 	LoadHeroItems(player);
 	RemoveAllInvalidItems(player);
+	LoadModData(player, saveNum);
 	CalcPlrInv(player, false);
 }
 

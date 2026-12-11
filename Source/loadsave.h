@@ -26,6 +26,12 @@ bool IsHeaderValid(uint32_t magicNumber);
 void LoadHotkeys();
 void LoadHeroItems(Player &player);
 /**
+ * @brief Reads the data that mods stored next to the player in the save file and hands it to them (PlayerLoad event).
+ * @param player The player that was just read from the save file
+ * @param saveNum The save file to read from
+ */
+void LoadModData(Player &player, uint32_t saveNum);
+/**
  * @brief Remove invalid inventory items from the inventory grid
  * @param player The player to remove invalid items from
  */
@@ -38,6 +44,13 @@ void RemoveEmptyInventory(Player &player);
 std::expected<void, std::string> LoadGame(bool firstflag);
 void SaveHotkeys(SaveWriter &saveWriter, const Player &player);
 void SaveHeroItems(SaveWriter &saveWriter, Player &player);
+/**
+ * @brief Collects the data that mods store next to the player (PlayerSave event) and writes it to the save file.
+ *
+ * Nothing is written for a player no mod stores anything for, so the save keeps the original format.
+ * @param keepLoaded Keep the data of mods that are not active, as read by the last LoadModData. False for a new hero.
+ */
+void SaveModData(SaveWriter &saveWriter, Player &player, bool keepLoaded = true);
 void SaveGameData(SaveWriter &saveWriter);
 void SaveGame();
 void SaveLevel(SaveWriter &saveWriter);
