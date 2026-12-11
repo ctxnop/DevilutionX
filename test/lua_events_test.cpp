@@ -1,4 +1,5 @@
 #include <filesystem>
+#include <fstream>
 #include <string_view>
 
 #include <gtest/gtest.h>
@@ -182,6 +183,37 @@ TEST_F(LuaEventsTest, ModDataRoundTripsThroughSaveAndLoadEvents)
 
 	// Malformed data is ignored instead of crashing.
 	lua::LoadPlayerModData(player, "garbage");
+}
+
+TEST_F(LuaEventsTest, UnlimitedStatsModKeepsPointsAboveWhatSavesHold)
+{
+	Player &player = *MyPlayer;
+	player = {};
+	CreatePlayer(player, HeroClass::Warrior);
+	player._pBaseStr = 600;
+	player._pBaseVit = 100;
+
+	// Same script as assets/lua/mods/unlimited_stats/init.lua, run as that mod.
+	const std::filesystem::path script = std::filesystem::path(__FILE__).parent_path().parent_path() / "assets" / "lua" / "mods" / "unlimited_stats" / "init.lua";
+	std::ifstream file(script);
+	ASSERT_TRUE(file.is_open());
+	const std::string code((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
+	sol::environment env = CreateLuaSandbox();
+	env["modName"] = "unlimited_stats";
+	SafeCallResult(GetLuaState().safe_script(code, env, sol::script_pass_on_error), /*optional=*/false);
+
+	EXPECT_GT(player.GetMaximumAttributeValue(CharacterAttribute::Strength), 100000);
+
+	const std::string saved = lua::SavePlayerModData(player, "");
+	ASSERT_FALSE(saved.empty());
+	player._pBaseStr = 255; // What the 8 bit save field holds.
+	lua::LoadPlayerModData(player, saved);
+	EXPECT_EQ(player._pBaseStr, 600);
+	EXPECT_EQ(player._pBaseVit, 100);
+
+	// A hero within the usual limits leaves nothing in the save.
+	player._pBaseStr = 200;
+	EXPECT_TRUE(lua::SavePlayerModData(player, "").empty());
 }
 
 } // namespace
