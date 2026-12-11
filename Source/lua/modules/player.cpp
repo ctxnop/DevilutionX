@@ -1,5 +1,6 @@
 #include "lua/modules/player.hpp"
 
+#include <algorithm>
 #include <optional>
 #include <string_view>
 
@@ -20,6 +21,12 @@
 
 namespace devilution {
 namespace {
+
+void SetBaseAttribute(Player &player, int &attribute, int value)
+{
+	attribute = std::max(value, 0);
+	CalcPlrInv(player, /*loadgfx=*/false);
+}
 
 void InitPlayerUserType(sol::state_view &lua)
 {
@@ -49,6 +56,22 @@ void InitPlayerUserType(sol::state_view &lua)
 	LuaSetDocProperty(playerType, "characterLevel", "number",
 	    "Character level (writeable)",
 	    &Player::getCharacterLevel, &Player::setCharacterLevel);
+	LuaSetDocProperty(playerType, "baseStrength", "integer",
+	    "Strength without item bonuses (writeable). The class maximum is not enforced.",
+	    [](const Player &player) { return player._pBaseStr; },
+	    [](Player &player, int value) { SetBaseAttribute(player, player._pBaseStr, value); });
+	LuaSetDocProperty(playerType, "baseMagic", "integer",
+	    "Magic without item bonuses (writeable). The class maximum is not enforced.",
+	    [](const Player &player) { return player._pBaseMag; },
+	    [](Player &player, int value) { SetBaseAttribute(player, player._pBaseMag, value); });
+	LuaSetDocProperty(playerType, "baseDexterity", "integer",
+	    "Dexterity without item bonuses (writeable). The class maximum is not enforced.",
+	    [](const Player &player) { return player._pBaseDex; },
+	    [](Player &player, int value) { SetBaseAttribute(player, player._pBaseDex, value); });
+	LuaSetDocProperty(playerType, "baseVitality", "integer",
+	    "Vitality without item bonuses (writeable). The class maximum is not enforced.",
+	    [](const Player &player) { return player._pBaseVit; },
+	    [](Player &player, int value) { SetBaseAttribute(player, player._pBaseVit, value); });
 	LuaSetDocFn(playerType, "addItem", "(itemId: integer, count: integer = 1)",
 	    "Add an item to the player's inventory",
 	    [](Player &player, int itemId, std::optional<int> count) -> bool {
