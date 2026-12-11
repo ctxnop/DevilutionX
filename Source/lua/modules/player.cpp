@@ -190,6 +190,10 @@ sol::table LuaPlayerModule(sol::state_view &lua)
 	    "Add the classes in a classdat-format TSV file. Call inside a PlayerDataLoaded handler. Each class's data is read "
 	    "from its folderName folder, like the base classes.",
 	    AddClassDataFromTsv);
+	LuaSetDocFn(table, "disableAttributeLimits", "()",
+	    "Ignore the maximum Strength, Magic, Dexterity and Vitality of the classes until the mods are reloaded. "
+	    "Saves only hold 8 bits per attribute, store what does not fit in the PlayerSave event.",
+	    []() { IgnoreClassAttributeLimits = true; });
 
 	return table;
 }

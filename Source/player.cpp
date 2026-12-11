@@ -67,6 +67,7 @@ Player *MyPlayer;
 std::vector<Player> Players;
 Player *InspectPlayer;
 bool MyPlayerIsDead;
+bool IgnoreClassAttributeLimits;
 
 namespace {
 
@@ -1599,6 +1600,10 @@ int Player::GetCurrentAttributeValue(CharacterAttribute attribute) const
 
 int Player::GetMaximumAttributeValue(CharacterAttribute attribute) const
 {
+	// Large, but small enough that the sum of all four attributes still fits in an int.
+	constexpr int UnlimitedAttributeValue = 100'000'000;
+	if (IgnoreClassAttributeLimits)
+		return UnlimitedAttributeValue;
 	const ClassAttributes &attr = getClassAttributes();
 	switch (attribute) {
 	case CharacterAttribute::Strength:

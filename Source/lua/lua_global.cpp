@@ -251,6 +251,7 @@ void LuaReloadActiveMods()
 	DiscardTextPrompt();
 
 	gbIsHellfire = false;
+	IgnoreClassAttributeLimits = false;
 	UnloadModArchives();
 
 	std::vector<std::string_view> modnames = GetOptions().Mods.GetActiveModList();

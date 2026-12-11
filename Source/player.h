@@ -926,6 +926,11 @@ inline bool IsInspectingPlayer()
 	return MyPlayer != InspectPlayer;
 }
 extern bool MyPlayerIsDead;
+/**
+ * @brief Set by mods to ignore the maximum attribute values of the player classes.
+ * Reset every time the mods are (re)loaded.
+ */
+extern bool IgnoreClassAttributeLimits;
 
 Player *PlayerAtPosition(Point position, bool ignoreMovingPlayers = false);
 
