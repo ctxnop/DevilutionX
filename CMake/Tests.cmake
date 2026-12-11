@@ -79,6 +79,7 @@ set(standalone_tests
   fixed_point_test
   format_int_test
   ini_test
+  mod_data_test
   mod_identity_test
   palette_blending_test
   parse_int_test
@@ -222,6 +223,7 @@ target_link_dependencies(dun_render_benchmark
 target_link_dependencies(file_util_test PRIVATE libdevilutionx_file_util app_fatal_for_testing)
 target_link_dependencies(format_int_test PRIVATE libdevilutionx_format_int language_for_testing)
 target_link_dependencies(ini_test PRIVATE libdevilutionx_ini app_fatal_for_testing)
+target_link_dependencies(mod_data_test PRIVATE libdevilutionx_mod_data app_fatal_for_testing)
 target_link_dependencies(mod_identity_test PRIVATE libdevilutionx_mod_identity app_fatal_for_testing)
 target_include_directories(mod_identity_test PRIVATE "${PROJECT_SOURCE_DIR}/3rdParty/PicoSHA2")
 target_link_dependencies(light_render_benchmark PRIVATE libdevilutionx_light_render DevilutionX::SDL libdevilutionx_surface libdevilutionx_paths app_fatal_for_testing)

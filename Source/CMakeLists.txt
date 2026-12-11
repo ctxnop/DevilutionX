@@ -186,6 +186,10 @@ endif()
 # requires targets to exist when calling `target_link_dependencies`
 # (see object_libraries.cmake).
 
+add_devilutionx_object_library(libdevilutionx_mod_data
+  mods/mod_data.cpp
+)
+
 add_devilutionx_object_library(libdevilutionx_mod_identity
   mods/mod_identity.cpp
 )
@@ -207,6 +211,7 @@ target_link_dependencies(libdevilutionx_assets PUBLIC
   tl
   libdevilutionx_headless_mode
   libdevilutionx_game_mode
+  libdevilutionx_mod_data
   libdevilutionx_mod_identity
   libdevilutionx_mpq
   libdevilutionx_paths
