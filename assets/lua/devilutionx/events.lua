@@ -128,6 +128,17 @@ local events = {
   OnPlayerGainExperience = CreateEvent(),
   __doc_OnPlayerGainExperience = "Called when Player gains experience.",
 
+  ---Called when a player is written to a save file. Arguments: player, store.
+  ---`store` is a table that holds one entry per mod, keyed by mod name. Put the data of your mod in `store[modName]`.
+  ---Booleans, numbers, strings and tables of those are kept, anything else is dropped. Set the entry to nil to remove it.
+  PlayerSave = CreateEvent(),
+  __doc_PlayerSave = "Called when a player is written to a save file. Arguments: player, store. Put the data of your mod in store[modName]. Booleans, numbers, strings and tables of those are kept.",
+
+  ---Called after a player is read from a save file. Arguments: player, store.
+  ---`store` holds the entries that mods put there in PlayerSave, keyed by mod name. It is empty for saves that have none.
+  PlayerLoad = CreateEvent(),
+  __doc_PlayerLoad = "Called after a player is read from a save file. Arguments: player, store. The data of your mod is in store[modName], if any.",
+
   ---Called when the local player uses (right-clicks) a usable item from the inventory or belt. Arguments: player, item.
   ---Return true to cancel the default use behaviour (the item is then not consumed).
   OnItemUse = CreateCancellableEvent(),

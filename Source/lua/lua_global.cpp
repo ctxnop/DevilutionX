@@ -258,7 +258,9 @@ void LuaReloadActiveMods()
 
 	for (const std::string_view modname : modnames) {
 		const std::string packageName = StrCat("mods.", modname, ".init");
-		RunScript(CreateLuaSandbox(), packageName, /*optional=*/true);
+		sol::environment sandbox = CreateLuaSandbox();
+		sandbox["modName"] = std::string(modname);
+		RunScript(sandbox, packageName, /*optional=*/true);
 	}
 
 	for (const tl::function_ref<void()> handler : IsModChangeHandlers) {

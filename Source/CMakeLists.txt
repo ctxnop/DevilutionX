@@ -93,6 +93,7 @@ set(libdevilutionx_SRCS
   lua/autocomplete.cpp
   lua/lua_event.cpp
   lua/lua_global.cpp
+  lua/lua_mod_data.cpp
   lua/modules/audio.cpp
   lua/modules/hellfire.cpp
   lua/modules/dev.cpp

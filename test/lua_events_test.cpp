@@ -14,6 +14,7 @@
 #include "items.h"
 #include "lua/lua_event.hpp"
 #include "lua/lua_global.hpp"
+#include "lua/lua_mod_data.hpp"
 #include "options.h"
 #include "player.h"
 #include "tables/itemdat.h"
@@ -137,6 +138,50 @@ TEST_F(LuaEventsTest, CancelledItemUseDoesNotConsumeTheItem)
 	LuaInitialize();
 	EXPECT_TRUE(UseInvItem(INVITEM_INV_FIRST));
 	EXPECT_EQ(player._pNumInv, 0);
+}
+
+TEST_F(LuaEventsTest, ModDataRoundTripsThroughSaveAndLoadEvents)
+{
+	Player &player = *MyPlayer;
+	player = {};
+	player._pBaseStr = 400;
+
+	RunLua(R"lua(
+		local events = require("devilutionx.events")
+		events.PlayerSave.add(function(player, store)
+			store.testmod = {
+				excess = player.baseStrength - 255,
+				ratio = 0.5,
+				flag = true,
+				name = "x\0y",
+				nested = { 1, 2, { deep = false } },
+			}
+		end)
+		events.PlayerLoad.add(function(player, store)
+			local data = store.testmod
+			if data then
+				player.baseStrength = 255 + data.excess
+				assert(data.ratio == 0.5 and math.type(data.excess) == "integer")
+				assert(data.flag == true and data.name == "x\0y" and data.nested[3].deep == false)
+			end
+		end)
+	)lua");
+
+	const std::string saved = lua::SavePlayerModData(player, "");
+	ASSERT_FALSE(saved.empty());
+
+	player._pBaseStr = 255;
+	lua::LoadPlayerModData(player, saved);
+	EXPECT_EQ(player._pBaseStr, 400);
+
+	// The data of a mod that is not active survives a save.
+	LuaShutdown();
+	LuaInitialize();
+	const std::string resaved = lua::SavePlayerModData(player, saved);
+	EXPECT_EQ(resaved, saved);
+
+	// Malformed data is ignored instead of crashing.
+	lua::LoadPlayerModData(player, "garbage");
 }
 
 } // namespace
