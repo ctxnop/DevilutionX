@@ -12,10 +12,10 @@ There is one folder per class.
  `baseMag`                | Class Starting Magic Stat, uint8_t
  `baseDex`                | Class Starting Dexterity Stat, uint8_t
  `baseVit`                | Class Starting Vitality Stat, uint8_t
- `maxStr`                 | Class Maximum Strength Stat, uint8_t
- `maxMag`                 | Class Maximum Magic Stat, uint8_t
- `maxDex`                 | Class Maximum Dexterity Stat, uint8_t
- `maxVit`                 | Class Maximum Vitality Stat, uint8_t
+ `maxStr`                 | Class Maximum Strength Stat, integer
+ `maxMag`                 | Class Maximum Magic Stat, integer
+ `maxDex`                 | Class Maximum Dexterity Stat, integer
+ `maxVit`                 | Class Maximum Vitality Stat, integer
  `blockBonus`             | Class Block Bonus, %
  `adjLife`                | Class Life Adjustment, decimal
  `adjMana`                | Class Mana Adjustment, decimal

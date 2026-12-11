@@ -82,13 +82,13 @@ struct ClassAttributes {
 	/* Class Starting Vitality Stat */
 	uint8_t baseVit;
 	/* Class Maximum Strength Stat */
-	uint8_t maxStr;
+	int maxStr;
 	/* Class Maximum Magic Stat */
-	uint8_t maxMag;
+	int maxMag;
 	/* Class Maximum Dexterity Stat */
-	uint8_t maxDex;
+	int maxDex;
 	/* Class Maximum Vitality Stat */
-	uint8_t maxVit;
+	int maxVit;
 	/* Class Life Adjustment */
 	Fixed10_6 adjLife;
 	/* Class Mana Adjustment */
